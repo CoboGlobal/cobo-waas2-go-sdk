@@ -13954,6 +13954,48 @@ paths:
       summary: Get payout information
       tags:
       - Payment
+  /payments/payouts/{payout_id}/notice:
+    get:
+      description: |
+        This operation retrieves the notice URL of a specified payout.
+      operationId: get_payout_notice_by_id
+      parameters:
+      - description: The payout ID.
+        example: aff0e1cb-15b2-4e1f-9b9d-a9133715986f
+        explode: false
+        in: path
+        name: payout_id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentPayoutNotice'
+          description: Successfully retrieved the payout notice URL
+        "4XX":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad request. Your request contains malformed syntax or invalid
+            parameters.
+        "5XX":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal server error.
+      security:
+      - CoboAuth: []
+      - OAuth2:
+        - payment_settlement.read
+      summary: Get payout notice URL
+      tags:
+      - Payment
   /payments/bank_withdrawals:
     get:
       description: |
@@ -21316,6 +21358,12 @@ components:
           schema:
             $ref: '#/components/schemas/PaymentPayoutDetail'
       description: The request was successful.
+    getPaymentPayoutNoticeResponse:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PaymentPayoutNotice'
+      description: Successfully retrieved the payout notice URL
     createPaymentBankWithdrawalResponse:
       content:
         application/json:
@@ -24626,7 +24674,7 @@ components:
       description: |
         The transaction status. For more details including sub-statuses, please refer to [Transaction statuses and sub-statuses](https://www.cobo.com/developers/v2/guides/transactions/status).
 
-        <Info>The `PendingAuthorization` status covers both manual approval steps and internal automated risk-control, KYT, and compliance screening checks. A transaction in this status does not necessarily require a human to take action.</Info>
+        <Info>The `PendingAuthorization` status covers both manual approval steps and Cobo's risk-control checks. A transaction in this status does not necessarily require a human to take action.</Info>
       enum:
       - Submitted
       - PendingScreening
@@ -24988,8 +25036,11 @@ components:
           example: f47ac10b-58cc-4372-a567-0e02b2c3d479
           type: string
         used_tss_node_ids:
-          description: The ID of the TSS Nodes that are required to participate in
-            the signature.
+          deprecated: true
+          description: |
+            The ID of the TSS Nodes that are required to participate in the signature.
+
+            <Note>This field is deprecated. Any value you provide will be ignored and have no effect.</Note>
           items:
             example: cobo5yb7BNEBwwp5XXedbhnzQfvQtp132W4dH4Jz4x4eDp4KA
             type: string
@@ -26659,7 +26710,9 @@ components:
         \ main transaction execution.\n  - `JustLendEnergyReturn`: A contract call\
         \ to JustLend's returnResource() to return rented energy and recover the unused\
         \ deposit after the main transaction completes.\n  - `TrxRecharge`: TRX balance\
-        \ top-up to cover energy and bandwidth fees for the main transaction.\n"
+        \ top-up to cover energy and bandwidth fees for the main transaction.\n  -\
+        \ `AutoFuelingBatch`: A batched auto-fueling transaction.\n  - `PaymentAutoSweep`:\
+        \ An auto-sweep transaction for collecting funds in payment scenarios.\n"
       enum:
       - AutoFueling
       - AutoFuelingRefund
@@ -26704,6 +26757,8 @@ components:
       - JustLendEnergyRental
       - JustLendEnergyReturn
       - TrxRecharge
+      - AutoFuelingBatch
+      - PaymentAutoSweep
       example: AutoSweep
       type: string
     TransactionExtra:
@@ -38344,7 +38399,7 @@ components:
     ExchangeRate:
       example:
         token_id: ETH_USDT
-        rate: "1.00"
+        rate: "0.9986122299"
         currency: USD
       properties:
         token_id:
@@ -38359,8 +38414,8 @@ components:
           description: "The current exchange rate between the specified currency pair.\
             \ Expressed as the amount of fiat currency per one unit of cryptocurrency.\
             \ For example, if the cryptocurrency is USDT and the fiat currency is\
-            \ USD, a rate of \"0.99\" means 1 USDT = 0.99 USD."
-          example: "1.00"
+            \ USD, a rate of \"0.9986122299\" means 1 USDT = 0.9986122299 USD."
+          example: "0.9986122299"
           type: string
       required:
       - currency
@@ -38837,6 +38892,18 @@ components:
           token_id: TRON_USDT
           currency: USD
         status: Pending
+    PaymentPayoutNotice:
+      example:
+        notice_url: https://portal-file-prod-s3.s3.amazonaws.com/payment/payout/8b901f92-981a-4389-be3f-3f9a52dd7787/notice.pdf
+      properties:
+        notice_url:
+          description: The URL of the payout notice.
+          example: https://portal-file-prod-s3.s3.amazonaws.com/payment/payout/8b901f92-981a-4389-be3f-3f9a52dd7787/notice.pdf
+          format: uri
+          type: string
+      required:
+      - notice_url
+      type: object
     PaymentPayoutItem:
       example:
         amount: "500.00"
@@ -39276,6 +39343,71 @@ components:
         description: "Invoice #INV-2024-001"
         tx_hash: 0xabc123456789def0000000000000000000000000
         validation_status: Pending
+        transactions:
+        - amount: "0.15"
+          sub_status: PendingDoubleCheck
+          destination:
+            country: USA
+            destination_type: Individual
+            updated_timestamp: 1744689600
+            destination_id: 123e4567-e89b-12d3-a456-426614174003
+            fiat_entry_kyc_id: f47ac10b-58cc-4372-a567-0e02b2c3d479
+            destination_name: Destination A
+            created_timestamp: 1744689600
+            source: Client
+            merchant_id: M1001
+            contact_address: "123 Main St, Anytown, USA"
+            email: destination@example.com
+          tx_hash: 0x742d35Cc6634C0532925a3b844Bc454e4438f44e
+          to_address: 0x15B95A2D8af95D9F48148667B6b8B3CdF89e4F15
+          created_timestamp: 1610445878970
+          tx_id: tx_123e4567-e89b-12d3-a456-426614174003
+          token_id: ETH_USDT
+          updated_timestamp: 1610445878970
+          counterparty:
+            country: USA
+            counterparty_name: Counterparty A
+            counterparty_id: 123e4567-e89b-12d3-a456-426614174003
+            updated_timestamp: 1744689600
+            counterparty_type: Individual
+            created_timestamp: 1744689600
+            contact_address: "123 Main St, Anytown, USA"
+            email: counterparty@example.com
+          from_address: 0xF8e4bfc10A2821DF52D3322cB5170E5E9276b537
+          failed_reason: Rejected by signer Cobo TSS
+          status: Submitted
+        - amount: "0.15"
+          sub_status: PendingDoubleCheck
+          destination:
+            country: USA
+            destination_type: Individual
+            updated_timestamp: 1744689600
+            destination_id: 123e4567-e89b-12d3-a456-426614174003
+            fiat_entry_kyc_id: f47ac10b-58cc-4372-a567-0e02b2c3d479
+            destination_name: Destination A
+            created_timestamp: 1744689600
+            source: Client
+            merchant_id: M1001
+            contact_address: "123 Main St, Anytown, USA"
+            email: destination@example.com
+          tx_hash: 0x742d35Cc6634C0532925a3b844Bc454e4438f44e
+          to_address: 0x15B95A2D8af95D9F48148667B6b8B3CdF89e4F15
+          created_timestamp: 1610445878970
+          tx_id: tx_123e4567-e89b-12d3-a456-426614174003
+          token_id: ETH_USDT
+          updated_timestamp: 1610445878970
+          counterparty:
+            country: USA
+            counterparty_name: Counterparty A
+            counterparty_id: 123e4567-e89b-12d3-a456-426614174003
+            updated_timestamp: 1744689600
+            counterparty_type: Individual
+            created_timestamp: 1744689600
+            contact_address: "123 Main St, Anytown, USA"
+            email: counterparty@example.com
+          from_address: 0xF8e4bfc10A2821DF52D3322cB5170E5E9276b537
+          failed_reason: Rejected by signer Cobo TSS
+          status: Submitted
         failed_reason: "Cannot charge payout fee: Fee Station balance is insufficient.\
           \ Please add funds to Fee Station and try again."
         status: Pending
@@ -39313,6 +39445,11 @@ components:
           example: "Cannot charge payout fee: Fee Station balance is insufficient.\
             \ Please add funds to Fee Station and try again."
           type: string
+        transactions:
+          description: An array of transactions associated with this bulk send item.
+          items:
+            $ref: '#/components/schemas/PaymentTransaction'
+          type: array
       required:
       - amount
       - bulk_send_item_id
@@ -39395,9 +39532,9 @@ components:
       description: |
         The current validation status of the bulk send item. Possible values include:
         - `Pending`: The bulk send item has not yet been validated.
-        - `Validated`: The bulk send item has passed validation and is ready to be processed.
-        - `ValidationFailed`: The bulk send item has failed validation and cannot be processed.
-        - `NotExecuted`: The bulk send item validation was not executed.
+        - `Validated`: The receiving address passed the pre-execution check. If the address has not been added to a [destination](https://www.cobo.com/payments/en/guides/destinations), it only needs to be valid. If it has been added to a destination, it must be valid and, if KYA screening ran when it was added, its risk level must be low or unscreened. This does not mean the transfer passed compliance checks: KYT screening of the transfer happens after the item is submitted for execution. The value stays `Validated` even if the item later fails; check `status` for the outcome.
+        - `ValidationFailed`: The receiving address is invalid, or it has been added to a destination and its KYA risk level from that screening is medium or high. The bulk send item cannot be processed.
+        - `NotExecuted`: The bulk send was rejected or revoked during approval, so the bulk send item was never validated.
       enum:
       - Pending
       - Validated
@@ -39873,6 +40010,21 @@ components:
       - Isolate
       example: Refund
       type: string
+    DispositionAutoFuel:
+      description: |
+        The transaction fee payment mode for a compliance disposition (refund or isolation). Fee Station currently supports transactions made with MPC Wallets on EVM-compatible chains, TRON, and Solana. For more details, refer to [Fee Station](https://manuals.cobo.com/en/portal/fee-station/introduction).
+
+        - `ProActiveAutoFuel`: Always use Fee Station to pay the transaction fee for the disposition.
+        - `DisableAutoFuel`: Do not use Fee Station. The transaction fee is paid by the source address of the disposition transaction, which must therefore hold sufficient native token to cover it.
+
+        If this parameter is **not specified**, the disposition uses the organization's Fee Station preference configured in Cobo Portal (the same behavior as `UsePortalPreference` for transfers).
+
+        If the disposition is made from a wallet or chain that does not support Fee Station, `auto_fuel` is ignored and the transaction fee is paid by the source address.
+      enum:
+      - ProActiveAutoFuel
+      - DisableAutoFuel
+      example: DisableAutoFuel
+      type: string
     RefundDisposition:
       description: The information about a request to refund funds.
       example:
@@ -39880,6 +40032,7 @@ components:
         destination_address: 0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb7
         disposition_amount: "1.5"
         description: "Refund due to compliance requirements - Case #12345"
+        auto_fuel: DisableAutoFuel
         category_names:
         - Compliance
         - Refund
@@ -39915,6 +40068,8 @@ components:
           example: "Refund due to compliance requirements - Case #12345"
           maxLength: 200
           type: string
+        auto_fuel:
+          $ref: '#/components/schemas/DispositionAutoFuel'
       required:
       - destination_address
       - disposition_amount
@@ -39927,6 +40082,7 @@ components:
         destination_address: 0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb7
         disposition_amount: "1.5"
         description: "Isolate funds due to compliance requirements - Case #12345"
+        auto_fuel: DisableAutoFuel
         category_names:
         - Compliance
         - Isolate
@@ -39962,6 +40118,8 @@ components:
           example: "Isolate funds due to compliance requirements - Case #12345"
           maxLength: 200
           type: string
+        auto_fuel:
+          $ref: '#/components/schemas/DispositionAutoFuel'
       required:
       - destination_address
       - disposition_amount
@@ -47903,7 +48061,7 @@ components:
     get_exchange_rate_200_response:
       example:
         token_id: ETH_USDT
-        rate: "1.00"
+        rate: "0.9986122299"
         currency: USD
       properties:
         token_id:
@@ -47918,8 +48076,8 @@ components:
           description: "The current exchange rate between the specified currency pair.\
             \ Expressed as the amount of fiat currency per one unit of cryptocurrency.\
             \ For example, if the cryptocurrency is USDT and the fiat currency is\
-            \ USD, a rate of \"0.99\" means 1 USDT = 0.99 USD."
-          example: "1.00"
+            \ USD, a rate of \"0.9986122299\" means 1 USDT = 0.9986122299 USD."
+          example: "0.9986122299"
           type: string
       required:
       - currency
@@ -50440,6 +50598,71 @@ components:
           description: "Invoice #INV-2024-001"
           tx_hash: 0xabc123456789def0000000000000000000000000
           validation_status: Pending
+          transactions:
+          - amount: "0.15"
+            sub_status: PendingDoubleCheck
+            destination:
+              country: USA
+              destination_type: Individual
+              updated_timestamp: 1744689600
+              destination_id: 123e4567-e89b-12d3-a456-426614174003
+              fiat_entry_kyc_id: f47ac10b-58cc-4372-a567-0e02b2c3d479
+              destination_name: Destination A
+              created_timestamp: 1744689600
+              source: Client
+              merchant_id: M1001
+              contact_address: "123 Main St, Anytown, USA"
+              email: destination@example.com
+            tx_hash: 0x742d35Cc6634C0532925a3b844Bc454e4438f44e
+            to_address: 0x15B95A2D8af95D9F48148667B6b8B3CdF89e4F15
+            created_timestamp: 1610445878970
+            tx_id: tx_123e4567-e89b-12d3-a456-426614174003
+            token_id: ETH_USDT
+            updated_timestamp: 1610445878970
+            counterparty:
+              country: USA
+              counterparty_name: Counterparty A
+              counterparty_id: 123e4567-e89b-12d3-a456-426614174003
+              updated_timestamp: 1744689600
+              counterparty_type: Individual
+              created_timestamp: 1744689600
+              contact_address: "123 Main St, Anytown, USA"
+              email: counterparty@example.com
+            from_address: 0xF8e4bfc10A2821DF52D3322cB5170E5E9276b537
+            failed_reason: Rejected by signer Cobo TSS
+            status: Submitted
+          - amount: "0.15"
+            sub_status: PendingDoubleCheck
+            destination:
+              country: USA
+              destination_type: Individual
+              updated_timestamp: 1744689600
+              destination_id: 123e4567-e89b-12d3-a456-426614174003
+              fiat_entry_kyc_id: f47ac10b-58cc-4372-a567-0e02b2c3d479
+              destination_name: Destination A
+              created_timestamp: 1744689600
+              source: Client
+              merchant_id: M1001
+              contact_address: "123 Main St, Anytown, USA"
+              email: destination@example.com
+            tx_hash: 0x742d35Cc6634C0532925a3b844Bc454e4438f44e
+            to_address: 0x15B95A2D8af95D9F48148667B6b8B3CdF89e4F15
+            created_timestamp: 1610445878970
+            tx_id: tx_123e4567-e89b-12d3-a456-426614174003
+            token_id: ETH_USDT
+            updated_timestamp: 1610445878970
+            counterparty:
+              country: USA
+              counterparty_name: Counterparty A
+              counterparty_id: 123e4567-e89b-12d3-a456-426614174003
+              updated_timestamp: 1744689600
+              counterparty_type: Individual
+              created_timestamp: 1744689600
+              contact_address: "123 Main St, Anytown, USA"
+              email: counterparty@example.com
+            from_address: 0xF8e4bfc10A2821DF52D3322cB5170E5E9276b537
+            failed_reason: Rejected by signer Cobo TSS
+            status: Submitted
           failed_reason: "Cannot charge payout fee: Fee Station balance is insufficient.\
             \ Please add funds to Fee Station and try again."
           status: Pending
@@ -50450,6 +50673,71 @@ components:
           description: "Invoice #INV-2024-001"
           tx_hash: 0xabc123456789def0000000000000000000000000
           validation_status: Pending
+          transactions:
+          - amount: "0.15"
+            sub_status: PendingDoubleCheck
+            destination:
+              country: USA
+              destination_type: Individual
+              updated_timestamp: 1744689600
+              destination_id: 123e4567-e89b-12d3-a456-426614174003
+              fiat_entry_kyc_id: f47ac10b-58cc-4372-a567-0e02b2c3d479
+              destination_name: Destination A
+              created_timestamp: 1744689600
+              source: Client
+              merchant_id: M1001
+              contact_address: "123 Main St, Anytown, USA"
+              email: destination@example.com
+            tx_hash: 0x742d35Cc6634C0532925a3b844Bc454e4438f44e
+            to_address: 0x15B95A2D8af95D9F48148667B6b8B3CdF89e4F15
+            created_timestamp: 1610445878970
+            tx_id: tx_123e4567-e89b-12d3-a456-426614174003
+            token_id: ETH_USDT
+            updated_timestamp: 1610445878970
+            counterparty:
+              country: USA
+              counterparty_name: Counterparty A
+              counterparty_id: 123e4567-e89b-12d3-a456-426614174003
+              updated_timestamp: 1744689600
+              counterparty_type: Individual
+              created_timestamp: 1744689600
+              contact_address: "123 Main St, Anytown, USA"
+              email: counterparty@example.com
+            from_address: 0xF8e4bfc10A2821DF52D3322cB5170E5E9276b537
+            failed_reason: Rejected by signer Cobo TSS
+            status: Submitted
+          - amount: "0.15"
+            sub_status: PendingDoubleCheck
+            destination:
+              country: USA
+              destination_type: Individual
+              updated_timestamp: 1744689600
+              destination_id: 123e4567-e89b-12d3-a456-426614174003
+              fiat_entry_kyc_id: f47ac10b-58cc-4372-a567-0e02b2c3d479
+              destination_name: Destination A
+              created_timestamp: 1744689600
+              source: Client
+              merchant_id: M1001
+              contact_address: "123 Main St, Anytown, USA"
+              email: destination@example.com
+            tx_hash: 0x742d35Cc6634C0532925a3b844Bc454e4438f44e
+            to_address: 0x15B95A2D8af95D9F48148667B6b8B3CdF89e4F15
+            created_timestamp: 1610445878970
+            tx_id: tx_123e4567-e89b-12d3-a456-426614174003
+            token_id: ETH_USDT
+            updated_timestamp: 1610445878970
+            counterparty:
+              country: USA
+              counterparty_name: Counterparty A
+              counterparty_id: 123e4567-e89b-12d3-a456-426614174003
+              updated_timestamp: 1744689600
+              counterparty_type: Individual
+              created_timestamp: 1744689600
+              contact_address: "123 Main St, Anytown, USA"
+              email: counterparty@example.com
+            from_address: 0xF8e4bfc10A2821DF52D3322cB5170E5E9276b537
+            failed_reason: Rejected by signer Cobo TSS
+            status: Submitted
           failed_reason: "Cannot charge payout fee: Fee Station balance is insufficient.\
             \ Please add funds to Fee Station and try again."
           status: Pending

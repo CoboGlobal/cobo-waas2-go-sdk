@@ -1,11 +1,11 @@
-# MerchantKycMerchantType
+# DispositionAutoFuel
 
 ## Enum
 
 
-* `B2_B` (value: `"B2B"`)
+* `PRO_ACTIVE_AUTO_FUEL` (value: `"ProActiveAutoFuel"`)
 
-* `B2_C` (value: `"B2C"`)
+* `DISABLE_AUTO_FUEL` (value: `"DisableAutoFuel"`)
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

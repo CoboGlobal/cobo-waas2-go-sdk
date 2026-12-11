@@ -14,6 +14,7 @@ Name | Type | Description | Notes
 **Status** | [**PaymentBulkSendItemStatus**](PaymentBulkSendItemStatus.md) |  | 
 **ValidationStatus** | [**PaymentBulkSendItemValidationStatus**](PaymentBulkSendItemValidationStatus.md) |  | 
 **FailedReason** | Pointer to **string** | The reason why the bulk send item failed. | [optional] 
+**Transactions** | Pointer to [**[]PaymentTransaction**](PaymentTransaction.md) | An array of transactions associated with this bulk send item. | [optional] 
 **BulkSendId** | **string** | The bulk send ID that this item belongs to. | 
 **RequestId** | Pointer to **string** | The request ID of the bulk send batch. | [optional] 
 **SourceAccount** | **string** | The source account ID of the bulk send batch. | 
@@ -253,6 +254,31 @@ SetFailedReason sets FailedReason field to given value.
 `func (o *PaymentBulkSendItemEvent) HasFailedReason() bool`
 
 HasFailedReason returns a boolean if a field has been set.
+
+### GetTransactions
+
+`func (o *PaymentBulkSendItemEvent) GetTransactions() []PaymentTransaction`
+
+GetTransactions returns the Transactions field if non-nil, zero value otherwise.
+
+### GetTransactionsOk
+
+`func (o *PaymentBulkSendItemEvent) GetTransactionsOk() (*[]PaymentTransaction, bool)`
+
+GetTransactionsOk returns a tuple with the Transactions field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetTransactions
+
+`func (o *PaymentBulkSendItemEvent) SetTransactions(v []PaymentTransaction)`
+
+SetTransactions sets Transactions field to given value.
+
+### HasTransactions
+
+`func (o *PaymentBulkSendItemEvent) HasTransactions() bool`
+
+HasTransactions returns a boolean if a field has been set.
 
 ### GetBulkSendId
 
