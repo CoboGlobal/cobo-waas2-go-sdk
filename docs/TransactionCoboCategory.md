@@ -89,6 +89,10 @@
 
 * `TRX_RECHARGE` (value: `"TrxRecharge"`)
 
+* `AUTO_FUELING_BATCH` (value: `"AutoFuelingBatch"`)
+
+* `PAYMENT_AUTO_SWEEP` (value: `"PaymentAutoSweep"`)
+
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

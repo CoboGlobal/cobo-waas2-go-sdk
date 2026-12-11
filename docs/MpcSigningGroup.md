@@ -5,7 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **UsedKeyShareHolderGroupId** | **string** | The ID of the Signing Group. | 
-**UsedTssNodeIds** | Pointer to **[]string** | The ID of the TSS Nodes that are required to participate in the signature. | [optional] 
+**UsedTssNodeIds** | Pointer to **[]string** | The ID of the TSS Nodes that are required to participate in the signature.  &lt;Note&gt;This field is deprecated. Any value you provide will be ignored and have no effect.&lt;/Note&gt;  | [optional] 
 
 ## Methods
 

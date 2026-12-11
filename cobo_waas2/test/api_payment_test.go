@@ -557,6 +557,20 @@ func Test_cobo_waas2_PaymentAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test PaymentAPIService GetPayoutNoticeById", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var payoutId string
+
+		resp, httpRes, err := apiClient.PaymentAPI.GetPayoutNoticeById(ctx, payoutId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test PaymentAPIService GetPspBalance", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test

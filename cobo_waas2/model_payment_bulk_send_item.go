@@ -35,6 +35,8 @@ type PaymentBulkSendItem struct {
 	ValidationStatus PaymentBulkSendItemValidationStatus `json:"validation_status"`
 	// The reason why the bulk send item failed.
 	FailedReason *string `json:"failed_reason,omitempty"`
+	// An array of transactions associated with this bulk send item.
+	Transactions []PaymentTransaction `json:"transactions,omitempty"`
 }
 
 type _PaymentBulkSendItem PaymentBulkSendItem
@@ -302,6 +304,38 @@ func (o *PaymentBulkSendItem) SetFailedReason(v string) {
 	o.FailedReason = &v
 }
 
+// GetTransactions returns the Transactions field value if set, zero value otherwise.
+func (o *PaymentBulkSendItem) GetTransactions() []PaymentTransaction {
+	if o == nil || IsNil(o.Transactions) {
+		var ret []PaymentTransaction
+		return ret
+	}
+	return o.Transactions
+}
+
+// GetTransactionsOk returns a tuple with the Transactions field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PaymentBulkSendItem) GetTransactionsOk() ([]PaymentTransaction, bool) {
+	if o == nil || IsNil(o.Transactions) {
+		return nil, false
+	}
+	return o.Transactions, true
+}
+
+// HasTransactions returns a boolean if a field has been set.
+func (o *PaymentBulkSendItem) HasTransactions() bool {
+	if o != nil && !IsNil(o.Transactions) {
+		return true
+	}
+
+	return false
+}
+
+// SetTransactions gets a reference to the given []PaymentTransaction and assigns it to the Transactions field.
+func (o *PaymentBulkSendItem) SetTransactions(v []PaymentTransaction) {
+	o.Transactions = v
+}
+
 func (o PaymentBulkSendItem) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -326,6 +360,9 @@ func (o PaymentBulkSendItem) ToMap() (map[string]interface{}, error) {
 	toSerialize["validation_status"] = o.ValidationStatus
 	if !IsNil(o.FailedReason) {
 		toSerialize["failed_reason"] = o.FailedReason
+	}
+	if !IsNil(o.Transactions) {
+		toSerialize["transactions"] = o.Transactions
 	}
 	return toSerialize, nil
 }

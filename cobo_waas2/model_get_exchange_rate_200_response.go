@@ -23,7 +23,7 @@ type GetExchangeRate200Response struct {
 	TokenId string `json:"token_id"`
 	// The fiat currency.
 	Currency string `json:"currency"`
-	// The current exchange rate between the specified currency pair. Expressed as the amount of fiat currency per one unit of cryptocurrency. For example, if the cryptocurrency is USDT and the fiat currency is USD, a rate of \"0.99\" means 1 USDT = 0.99 USD.
+	// The current exchange rate between the specified currency pair. Expressed as the amount of fiat currency per one unit of cryptocurrency. For example, if the cryptocurrency is USDT and the fiat currency is USD, a rate of \"0.9986122299\" means 1 USDT = 0.9986122299 USD.
 	Rate string `json:"rate"`
 }
 

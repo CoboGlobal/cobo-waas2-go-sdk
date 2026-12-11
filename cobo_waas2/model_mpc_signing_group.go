@@ -21,7 +21,8 @@ var _ MappedNullable = &MpcSigningGroup{}
 type MpcSigningGroup struct {
 	// The ID of the Signing Group.
 	UsedKeyShareHolderGroupId string `json:"used_key_share_holder_group_id"`
-	// The ID of the TSS Nodes that are required to participate in the signature.
+	// The ID of the TSS Nodes that are required to participate in the signature.  <Note>This field is deprecated. Any value you provide will be ignored and have no effect.</Note> 
+	// Deprecated
 	UsedTssNodeIds []string `json:"used_tss_node_ids,omitempty"`
 }
 
@@ -70,6 +71,7 @@ func (o *MpcSigningGroup) SetUsedKeyShareHolderGroupId(v string) {
 }
 
 // GetUsedTssNodeIds returns the UsedTssNodeIds field value if set, zero value otherwise.
+// Deprecated
 func (o *MpcSigningGroup) GetUsedTssNodeIds() []string {
 	if o == nil || IsNil(o.UsedTssNodeIds) {
 		var ret []string
@@ -80,6 +82,7 @@ func (o *MpcSigningGroup) GetUsedTssNodeIds() []string {
 
 // GetUsedTssNodeIdsOk returns a tuple with the UsedTssNodeIds field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *MpcSigningGroup) GetUsedTssNodeIdsOk() ([]string, bool) {
 	if o == nil || IsNil(o.UsedTssNodeIds) {
 		return nil, false
@@ -97,6 +100,7 @@ func (o *MpcSigningGroup) HasUsedTssNodeIds() bool {
 }
 
 // SetUsedTssNodeIds gets a reference to the given []string and assigns it to the UsedTssNodeIds field.
+// Deprecated
 func (o *MpcSigningGroup) SetUsedTssNodeIds(v []string) {
 	o.UsedTssNodeIds = v
 }

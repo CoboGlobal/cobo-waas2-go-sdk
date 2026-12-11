@@ -244,6 +244,7 @@ docs/DestinationWalletAddressDetail.md
 docs/DestinationWalletType.md
 docs/DevelopersAPI.md
 docs/DevelopersWebhooksAPI.md
+docs/DispositionAutoFuel.md
 docs/DispositionEventData.md
 docs/DispositionQueryResponse.md
 docs/DispositionResponse.md
@@ -524,6 +525,7 @@ docs/PaymentPayoutBankAccountTarget.md
 docs/PaymentPayoutDetail.md
 docs/PaymentPayoutEvent.md
 docs/PaymentPayoutItem.md
+docs/PaymentPayoutNotice.md
 docs/PaymentPayoutParam.md
 docs/PaymentPayoutRecipientInfo.md
 docs/PaymentPayoutRequestedTarget.md
@@ -1155,6 +1157,7 @@ model_destination_source.go
 model_destination_type.go
 model_destination_wallet_address_detail.go
 model_destination_wallet_type.go
+model_disposition_auto_fuel.go
 model_disposition_event_data.go
 model_disposition_query_response.go
 model_disposition_response.go
@@ -1430,6 +1433,7 @@ model_payment_payout_bank_account_target.go
 model_payment_payout_detail.go
 model_payment_payout_event.go
 model_payment_payout_item.go
+model_payment_payout_notice.go
 model_payment_payout_param.go
 model_payment_payout_recipient_info.go
 model_payment_payout_requested_target.go
